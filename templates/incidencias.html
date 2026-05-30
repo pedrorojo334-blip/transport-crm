@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Incidencias{% endblock %}
+{% block page_title %}Incidencias{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('incidencias_nuevo') }}" class="btn btn-primary">+ Nueva incidencia</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Tipo</th><th>Viaje</th><th>Descripción</th><th>Prioridad</th><th>Estatus</th><th>Fecha</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for i in incidencias %}
+        <tr>
+          <td class="text-muted">{{ i.id }}</td>
+          <td class="text-sm fw-bold">{{ i.tipo_incidencia or '—' }}</td>
+          <td class="text-sm">{% if i.viaje_id %}#{{ i.viaje_id }}{% if i.origen %} · {{ i.origen[:15] }}→{{ i.destino[:15] }}{% endif %}{% else %}—{% endif %}</td>
+          <td class="text-sm">{{ i.descripcion[:60] if i.descripcion else '—' }}{% if i.descripcion and i.descripcion|length > 60 %}…{% endif %}</td>
+          <td>{{ i.prioridad | badge_prioridad | safe }}</td>
+          <td>{{ i.estatus | badge_estatus_inc | safe }}</td>
+          <td class="text-sm">{{ i.fecha or '—' }}</td>
+          <td class="actions">
+            <a href="{{ url_for('incidencias_editar', id=i.id) }}" class="btn btn-sm btn-outline">Editar</a>
+            <form method="post" action="{{ url_for('incidencias_eliminar', id=i.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar incidencia #{{ i.id }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No hay incidencias registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

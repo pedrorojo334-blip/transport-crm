@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Facturación{% endblock %}
+{% block page_title %}Facturación{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('facturacion_nuevo') }}" class="btn btn-primary">+ Nueva factura</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>Folio</th><th>Cliente</th><th>Viaje</th><th>Monto</th><th>Emisión</th><th>Límite pago</th><th>Estatus</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for f in facturas %}
+        <tr>
+          <td class="fw-bold">{{ f.numero_factura or '—' }}</td>
+          <td>{{ f.cliente_nombre or '—' }}</td>
+          <td class="text-sm">{% if f.viaje_id %}#{{ f.viaje_id }}{% if f.origen %} · {{ f.origen[:12] }}→{{ f.destino[:12] }}{% endif %}{% else %}—{% endif %}</td>
+          <td class="fw-bold {% if f.estatus == 'vencida' %}text-danger{% endif %}">${{ '{:,.2f}'.format(f.monto) if f.monto else '—' }}</td>
+          <td class="text-sm">{{ f.fecha_emision or '—' }}</td>
+          <td class="text-sm {% if f.estatus == 'vencida' %}text-danger{% endif %}">{{ f.fecha_limite_pago or '—' }}</td>
+          <td>{{ f.estatus | badge_factura | safe }}</td>
+          <td class="actions">
+            <a href="{{ url_for('facturacion_editar', id=f.id) }}" class="btn btn-sm btn-outline">Editar</a>
+            <form method="post" action="{{ url_for('facturacion_eliminar', id=f.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar factura {{ f.numero_factura }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No hay facturas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

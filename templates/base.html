@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}CRM Transporte{% endblock %} — TransportCRM</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🚛</span>
+      <span class="logo-text">TransportCRM</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <div class="nav-section">OPERACIÓN</div>
+      <a href="{{ url_for('viajes') }}" class="nav-item {% if 'viaje' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">🗺️</span> Viajes
+      </a>
+      <a href="{{ url_for('clientes') }}" class="nav-item {% if 'cliente' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">🏢</span> Clientes
+      </a>
+      <a href="{{ url_for('unidades') }}" class="nav-item {% if 'unidad' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">🚛</span> Unidades
+      </a>
+      <a href="{{ url_for('operadores') }}" class="nav-item {% if 'operador' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">👤</span> Operadores
+      </a>
+      <div class="nav-section">ADMINISTRACIÓN</div>
+      <a href="{{ url_for('facturacion') }}" class="nav-item {% if 'facturacion' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">💰</span> Facturación
+      </a>
+      <a href="{{ url_for('tareas') }}" class="nav-item {% if 'tarea' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">✅</span> Tareas
+      </a>
+      <a href="{{ url_for('incidencias') }}" class="nav-item {% if 'incidencia' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">🚨</span> Incidencias
+      </a>
+      <a href="{{ url_for('documentos') }}" class="nav-item {% if 'documento' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">📁</span> Documentos
+      </a>
+      <div class="nav-section">HERRAMIENTAS</div>
+      <a href="{{ url_for('asistente') }}" class="nav-item {% if 'asistente' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">🤖</span> Asistente IA
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+      <div class="topbar-actions">{% block page_actions %}{% endblock %}</div>
+    </header>
+
+    <main class="content">
+      <!-- Flash messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }}">{{ msg }} <button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

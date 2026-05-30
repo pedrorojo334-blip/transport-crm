@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Operativo{% endblock %}
+{% block page_actions %}
+  <span class="topbar-date" id="current-date"></span>
+{% endblock %}
+
+{% block content %}
+
+<!-- KPI Cards -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon kpi-blue">🗺️</div>
+    <div class="kpi-body">
+      <div class="kpi-number">{{ kpis.viajes_activos }}</div>
+      <div class="kpi-label">Viajes activos</div>
+    </div>
+  </div>
+  <div class="kpi-card {% if kpis.viajes_sin_factura > 0 %}kpi-warning{% endif %}">
+    <div class="kpi-icon kpi-orange">📄</div>
+    <div class="kpi-body">
+      <div class="kpi-number">{{ kpis.viajes_sin_factura }}</div>
+      <div class="kpi-label">Por facturar</div>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon kpi-green">🚛</div>
+    <div class="kpi-body">
+      <div class="kpi-number">{{ kpis.unidades_disponibles }}</div>
+      <div class="kpi-label">Unidades disponibles</div>
+    </div>
+  </div>
+  <div class="kpi-card {% if kpis.unidades_mantenimiento > 0 %}kpi-warning{% endif %}">
+    <div class="kpi-icon kpi-yellow">🔧</div>
+    <div class="kpi-body">
+      <div class="kpi-number">{{ kpis.unidades_mantenimiento }}</div>
+      <div class="kpi-label">En mantenimiento</div>
+    </div>
+  </div>
+  <div class="kpi-card {% if kpis.facturas_vencidas > 0 %}kpi-danger{% endif %}">
+    <div class="kpi-icon kpi-red">💰</div>
+    <div class="kpi-body">
+      <div class="kpi-number">{{ kpis.facturas_vencidas }}</div>
+      <div class="kpi-label">Facturas vencidas</div>
+    </div>
+  </div>
+  <div class="kpi-card {% if kpis.incidencias_abiertas > 0 %}kpi-danger{% endif %}">
+    <div class="kpi-icon kpi-red">🚨</div>
+    <div class="kpi-body">
+      <div class="kpi-number">{{ kpis.incidencias_abiertas }}</div>
+      <div class="kpi-label">Incidencias abiertas</div>
+    </div>
+  </div>
+  <div class="kpi-card {% if kpis.tareas_pendientes > 0 %}kpi-warning{% endif %}">
+    <div class="kpi-icon kpi-purple">✅</div>
+    <div class="kpi-body">
+      <div class="kpi-number">{{ kpis.tareas_pendientes }}</div>
+      <div class="kpi-label">Tareas pendientes</div>
+    </div>
+  </div>
+</div>
+
+<!-- Alertas -->
+{% if alertas %}
+<div class="card mt-4">
+  <div class="card-header">
+    <h3 class="card-title">⚠️ Alertas operativas ({{ alertas|length }})</h3>
+  </div>
+  <div class="card-body">
+    {% for a in alertas %}
+    <div class="alert-row alert-row-{{ a.tipo }}">
+      <span class="alert-icon">{{ a.icono }}</span>
+      <span class="alert-text">{{ a.mensaje }}</span>
+      <a href="{{ a.link }}" class="btn btn-sm btn-outline">Ver</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Tables -->
+<div class="dashboard-grid mt-4">
+
+  <!-- Últimos viajes -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">🗺️ Últimos viajes</h3>
+      <a href="{{ url_for('viajes') }}" class="btn btn-sm btn-outline">Ver todos</a>
+    </div>
+    <div class="card-body p-0">
+      <table class="table">
+        <thead>
+          <tr><th>#</th><th>Cliente</th><th>Ruta</th><th>Estatus</th></tr>
+        </thead>
+        <tbody>
+          {% for v in ultimos_viajes %}
+          <tr>
+            <td><a href="{{ url_for('viajes_editar', id=v.id) }}">#{{ v.id }}</a></td>
+            <td>{{ v.cliente_nombre or '—' }}</td>
+            <td class="text-sm">{{ v.origen }} → {{ v.destino }}</td>
+            <td>{{ v.estatus | badge_viaje | safe }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-muted">Sin viajes registrados</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Facturas vencidas -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">💰 Facturas vencidas</h3>
+      <a href="{{ url_for('facturacion') }}" class="btn btn-sm btn-outline">Ver todas</a>
+    </div>
+    <div class="card-body p-0">
+      <table class="table">
+        <thead>
+          <tr><th>Folio</th><th>Cliente</th><th>Monto</th><th>Vencimiento</th></tr>
+        </thead>
+        <tbody>
+          {% for f in facturas_vencidas_list %}
+          <tr>
+            <td><a href="{{ url_for('facturacion_editar', id=f.id) }}">{{ f.numero_factura }}</a></td>
+            <td>{{ f.cliente_nombre }}</td>
+            <td class="text-danger fw-bold">${{ '{:,.2f}'.format(f.monto) }}</td>
+            <td class="text-sm text-danger">{{ f.fecha_limite_pago }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-muted">Sin facturas vencidas</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tareas urgentes -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">✅ Tareas urgentes</h3>
+      <a href="{{ url_for('tareas') }}" class="btn btn-sm btn-outline">Ver todas</a>
+    </div>
+    <div class="card-body p-0">
+      <table class="table">
+        <thead>
+          <tr><th>Tarea</th><th>Área</th><th>Prioridad</th><th>Límite</th></tr>
+        </thead>
+        <tbody>
+          {% for t in tareas_urgentes %}
+          <tr>
+            <td><a href="{{ url_for('tareas_editar', id=t.id) }}">{{ t.titulo[:40] }}{% if t.titulo|length > 40 %}…{% endif %}</a></td>
+            <td class="text-sm">{{ t.area }}</td>
+            <td>{{ t.prioridad | badge_prioridad | safe }}</td>
+            <td class="text-sm">{{ t.fecha_limite or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-muted">Sin tareas urgentes</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Incidencias abiertas -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">🚨 Incidencias abiertas</h3>
+      <a href="{{ url_for('incidencias') }}" class="btn btn-sm btn-outline">Ver todas</a>
+    </div>
+    <div class="card-body p-0">
+      <table class="table">
+        <thead>
+          <tr><th>#</th><th>Tipo</th><th>Prioridad</th><th>Viaje</th></tr>
+        </thead>
+        <tbody>
+          {% for i in incidencias_list %}
+          <tr>
+            <td><a href="{{ url_for('incidencias_editar', id=i.id) }}">#{{ i.id }}</a></td>
+            <td class="text-sm">{{ i.tipo_incidencia }}</td>
+            <td>{{ i.prioridad | badge_prioridad | safe }}</td>
+            <td class="text-sm">{{ i.origen }} → {{ i.destino }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-muted">Sin incidencias abiertas</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('facturacion') }}" class="btn btn-outline">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Cliente <span class="required">*</span></label>
+          <select name="cliente_id" class="form-control" required>
+            <option value="">Seleccionar cliente…</option>
+            {% for c in clientes %}
+            <option value="{{ c.id }}" {% if factura and factura.cliente_id == c.id %}selected{% endif %}>{{ c.empresa }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Viaje relacionado</label>
+          <select name="viaje_id" class="form-control">
+            <option value="">Sin viaje</option>
+            {% for v in viajes %}
+            <option value="{{ v.id }}"
+              {% if factura and factura.viaje_id == v.id %}selected
+              {% elif viaje_id_pre and viaje_id_pre == v.id|string %}selected{% endif %}>
+              #{{ v.id }} — {{ v.origen }} → {{ v.destino }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Número de factura</label>
+          <input type="text" name="numero_factura" value="{{ factura.numero_factura if factura else '' }}" class="form-control" placeholder="FAC-2026-XXX">
+        </div>
+        <div class="form-group">
+          <label>Monto ($)</label>
+          <input type="number" name="monto" value="{{ factura.monto if factura else '' }}" class="form-control" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>Fecha de emisión</label>
+          <input type="date" name="fecha_emision" value="{{ factura.fecha_emision if factura else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Fecha límite de pago</label>
+          <input type="date" name="fecha_limite_pago" value="{{ factura.fecha_limite_pago if factura else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Estatus</label>
+          <select name="estatus" class="form-control">
+            {% for op in ['pendiente','vencida','pagada','cancelada'] %}
+            <option value="{{ op }}" {% if factura and factura.estatus == op %}selected{% elif not factura and op == 'pendiente' %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha de pago</label>
+          <input type="date" name="fecha_pago" value="{{ factura.fecha_pago if factura else '' }}" class="form-control">
+        </div>
+        <div class="form-group form-full">
+          <label>Observaciones</label>
+          <textarea name="observaciones" class="form-control" rows="3">{{ factura.observaciones if factura else '' }}</textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="{{ url_for('facturacion') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if factura else 'Guardar' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

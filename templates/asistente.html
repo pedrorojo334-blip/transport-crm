@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Asistente IA{% endblock %}
+{% block page_title %}Asistente IA Interno{% endblock %}
+
+{% block content %}
+<div class="assistant-layout">
+  <div class="card assistant-card">
+    <div class="card-header">
+      <h3 class="card-title">🤖 Consulta operativa</h3>
+      <span class="badge badge-info">Beta — basado en datos reales del sistema</span>
+    </div>
+    <div class="card-body">
+
+      <!-- Chat area -->
+      <div class="chat-box" id="chatBox">
+        <div class="chat-msg assistant">
+          <div class="chat-bubble">
+            👋 Hola. Soy el asistente operativo de TransportCRM.<br><br>
+            Puedes preguntarme sobre el estado actual de viajes, unidades, facturas, operadores, incidencias y tareas. Consulto directamente la base de datos del sistema.<br><br>
+            <strong>Ejemplos:</strong><br>
+            • ¿Qué viajes están pendientes de facturar?<br>
+            • ¿Qué unidades están disponibles?<br>
+            • ¿Qué facturas están vencidas?<br>
+            • Dame un resumen del sistema
+          </div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" class="form-control" placeholder="Escribe tu pregunta aquí…" autocomplete="off">
+        <button class="btn btn-primary" id="sendBtn" onclick="enviarPregunta()">Enviar</button>
+      </div>
+
+      <!-- Quick questions -->
+      <div class="quick-questions">
+        <span class="text-muted text-sm">Acceso rápido:</span>
+        <button class="btn btn-sm btn-outline" onclick="preguntar('¿Qué viajes están pendientes de facturar?')">Por facturar</button>
+        <button class="btn btn-sm btn-outline" onclick="preguntar('¿Qué unidades están disponibles?')">Unidades libres</button>
+        <button class="btn btn-sm btn-outline" onclick="preguntar('¿Qué facturas están vencidas?')">Facturas vencidas</button>
+        <button class="btn btn-sm btn-outline" onclick="preguntar('¿Qué incidencias están abiertas?')">Incidencias</button>
+        <button class="btn btn-sm btn-outline" onclick="preguntar('Dame un resumen del sistema')">Resumen</button>
+        <button class="btn btn-sm btn-outline" onclick="preguntar('¿Qué operadores tienen licencia próxima a vencer?')">Licencias</button>
+        <button class="btn btn-sm btn-outline" onclick="preguntar('¿Qué tareas tiene administración?')">Tareas admin</button>
+        <button class="btn btn-sm btn-outline" onclick="preguntar('¿Qué tareas tiene mantenimiento?')">Tareas mant.</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const chatBox = document.getElementById('chatBox');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+
+function preguntar(texto) {
+  chatInput.value = texto;
+  enviarPregunta();
+}
+
+function enviarPregunta() {
+  const pregunta = chatInput.value.trim();
+  if (!pregunta) return;
+
+  agregarMensaje('user', pregunta);
+  chatInput.value = '';
+  sendBtn.disabled = true;
+
+  agregarMensaje('assistant loading', '⏳ Consultando…');
+
+  fetch('/asistente/consultar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pregunta })
+  })
+  .then(r => r.json())
+  .then(data => {
+    // Remove loading bubble
+    const loading = chatBox.querySelector('.loading');
+    if (loading) loading.parentElement.remove();
+    agregarMensaje('assistant', data.respuesta);
+    sendBtn.disabled = false;
+  })
+  .catch(() => {
+    const loading = chatBox.querySelector('.loading');
+    if (loading) loading.parentElement.remove();
+    agregarMensaje('assistant', '❌ Error al consultar. Intenta de nuevo.');
+    sendBtn.disabled = false;
+  });
+}
+
+function agregarMensaje(tipo, texto) {
+  const div = document.createElement('div');
+  div.className = `chat-msg ${tipo}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble';
+  // Convert markdown-like bold and newlines
+  bubble.innerHTML = texto
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+  div.appendChild(bubble);
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+chatInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') enviarPregunta();
+});
+</script>
+{% endblock %}

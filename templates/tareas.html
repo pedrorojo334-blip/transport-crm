@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Tareas{% endblock %}
+{% block page_title %}Tareas{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('tareas_nuevo') }}" class="btn btn-primary">+ Nueva tarea</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <form method="get" class="search-form">
+      <select name="area" class="form-control-sm">
+        <option value="">Todas las áreas</option>
+        {% for a in areas %}
+        <option value="{{ a }}" {% if area_filter == a %}selected{% endif %}>{{ a|capitalize }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-outline">Filtrar</button>
+      {% if area_filter %}<a href="{{ url_for('tareas') }}" class="btn btn-outline">Limpiar</a>{% endif %}
+    </form>
+    <span class="text-muted text-sm">{{ tareas|length }} tarea(s)</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>Tarea</th><th>Área</th><th>Responsable</th><th>Prioridad</th><th>Estatus</th><th>Límite</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for t in tareas %}
+        <tr class="{% if t.estatus == 'completada' or t.estatus == 'cancelada' %}row-muted{% endif %}">
+          <td>
+            <span class="fw-bold">{{ t.titulo }}</span>
+            {% if t.entidad_tipo %}<br><small class="text-muted">{{ t.entidad_tipo }} #{{ t.entidad_id }}</small>{% endif %}
+          </td>
+          <td class="text-sm">{{ t.area or '—' }}</td>
+          <td class="text-sm">{{ t.responsable or '—' }}</td>
+          <td>{{ t.prioridad | badge_prioridad | safe }}</td>
+          <td>{{ t.estatus | badge_tarea | safe }}</td>
+          <td class="text-sm {% if t.fecha_limite and t.fecha_limite < today %}text-danger{% endif %}">{{ t.fecha_limite or '—' }}</td>
+          <td class="actions">
+            <a href="{{ url_for('tareas_editar', id=t.id) }}" class="btn btn-sm btn-outline">Editar</a>
+            <form method="post" action="{{ url_for('tareas_eliminar', id=t.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar tarea?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No hay tareas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

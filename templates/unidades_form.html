@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('unidades') }}" class="btn btn-outline">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Número económico <span class="required">*</span></label>
+          <input type="text" name="numero_economico" value="{{ unidad.numero_economico if unidad else '' }}" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Placas</label>
+          <input type="text" name="placas" value="{{ unidad.placas if unidad else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Tipo de unidad</label>
+          <select name="tipo_unidad" class="form-control">
+            {% for op in ['Trailer Caja Seca','Trailer Plataforma','Trailer Refrigerado','Trailer Tanque','Otro'] %}
+            <option value="{{ op }}" {% if unidad and unidad.tipo_unidad == op %}selected{% endif %}>{{ op }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Capacidad</label>
+          <input type="text" name="capacidad" value="{{ unidad.capacidad if unidad else '' }}" class="form-control" placeholder="Ej: 48 toneladas">
+        </div>
+        <div class="form-group">
+          <label>Kilometraje actual</label>
+          <input type="number" name="kilometraje" value="{{ unidad.kilometraje if unidad else '' }}" class="form-control" min="0">
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <select name="estado" class="form-control">
+            {% for op in ['disponible','en viaje','mantenimiento','fuera de servicio'] %}
+            <option value="{{ op }}" {% if unidad and unidad.estado == op %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Último mantenimiento</label>
+          <input type="date" name="ultimo_mantenimiento" value="{{ unidad.ultimo_mantenimiento if unidad else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Próximo mantenimiento</label>
+          <input type="date" name="proximo_mantenimiento" value="{{ unidad.proximo_mantenimiento if unidad else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Seguro vigente hasta</label>
+          <input type="date" name="seguro_vigente_hasta" value="{{ unidad.seguro_vigente_hasta if unidad else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Verificación vigente hasta</label>
+          <input type="date" name="verificacion_vigente_hasta" value="{{ unidad.verificacion_vigente_hasta if unidad else '' }}" class="form-control">
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="{{ url_for('unidades') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if unidad else 'Guardar' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

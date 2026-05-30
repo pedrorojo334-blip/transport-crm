@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Clientes{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('clientes_nuevo') }}" class="btn btn-primary">+ Nuevo cliente</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <form method="get" class="search-form">
+      <input type="text" name="q" value="{{ buscar }}" placeholder="Buscar por empresa, contacto o RFC…" class="input-search">
+      <button type="submit" class="btn btn-outline">Buscar</button>
+      {% if buscar %}<a href="{{ url_for('clientes') }}" class="btn btn-outline">Limpiar</a>{% endif %}
+    </form>
+    <span class="text-muted text-sm">{{ clientes|length }} registro(s)</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Empresa</th><th>Contacto</th><th>Teléfono</th><th>RFC</th><th>Estatus</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for c in clientes %}
+        <tr>
+          <td class="text-muted">{{ c.id }}</td>
+          <td class="fw-bold">{{ c.empresa }}</td>
+          <td>{{ c.contacto or '—' }}</td>
+          <td>{{ c.telefono or '—' }}</td>
+          <td class="text-sm">{{ c.rfc or '—' }}</td>
+          <td>{{ c.estatus | badge_cliente | safe }}</td>
+          <td class="actions">
+            <a href="{{ url_for('clientes_editar', id=c.id) }}" class="btn btn-sm btn-outline">Editar</a>
+            <form method="post" action="{{ url_for('clientes_eliminar', id=c.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar cliente {{ c.empresa }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No hay clientes registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

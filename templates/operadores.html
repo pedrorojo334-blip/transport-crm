@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Operadores{% endblock %}
+{% block page_title %}Operadores{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('operadores_nuevo') }}" class="btn btn-primary">+ Nuevo operador</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>Nombre</th><th>Teléfono</th><th>Licencia</th><th>Vigencia Lic.</th><th>Unidad asignada</th><th>Disponibilidad</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for o in operadores %}
+        <tr>
+          <td class="fw-bold">{{ o.nombre }}</td>
+          <td>{{ o.telefono or '—' }}</td>
+          <td class="text-sm">{{ o.licencia or '—' }}</td>
+          <td class="text-sm {% if o.vigencia_licencia and o.vigencia_licencia <= today_15 %}text-warning{% endif %}">
+            {{ o.vigencia_licencia or '—' }}
+          </td>
+          <td class="text-sm">{{ o.unidad_nombre or '—' }}</td>
+          <td>{{ o.disponibilidad | badge_operador | safe }}</td>
+          <td class="actions">
+            <a href="{{ url_for('operadores_editar', id=o.id) }}" class="btn btn-sm btn-outline">Editar</a>
+            <form method="post" action="{{ url_for('operadores_eliminar', id=o.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar operador {{ o.nombre }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No hay operadores registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

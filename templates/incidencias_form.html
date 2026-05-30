@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('incidencias') }}" class="btn btn-outline">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Viaje relacionado</label>
+          <select name="viaje_id" class="form-control">
+            <option value="">Sin viaje asociado</option>
+            {% for v in viajes %}
+            <option value="{{ v.id }}" {% if incidencia and incidencia.viaje_id == v.id %}selected{% endif %}>#{{ v.id }} — {{ v.origen }} → {{ v.destino }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tipo de incidencia</label>
+          <select name="tipo_incidencia" class="form-control">
+            {% for op in ['retraso','falla mecanica','falta de documento','cambio de ruta','cliente no recibio','operador no contesto','daño de mercancia','diferencia de pago','accidente','multa','otro'] %}
+            <option value="{{ op }}" {% if incidencia and incidencia.tipo_incidencia == op %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Prioridad</label>
+          <select name="prioridad" class="form-control">
+            {% for op in ['baja','media','alta','critica'] %}
+            <option value="{{ op }}" {% if incidencia and incidencia.prioridad == op %}selected{% elif not incidencia and op == 'media' %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Estatus</label>
+          <select name="estatus" class="form-control">
+            {% for op in ['abierta','en proceso','resuelta','cerrada'] %}
+            <option value="{{ op }}" {% if incidencia and incidencia.estatus == op %}selected{% elif not incidencia and op == 'abierta' %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Responsable</label>
+          <input type="text" name="responsable" value="{{ incidencia.responsable if incidencia else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" name="fecha" value="{{ incidencia.fecha if incidencia else '' }}" class="form-control">
+        </div>
+        <div class="form-group form-full">
+          <label>Descripción</label>
+          <textarea name="descripcion" class="form-control" rows="4">{{ incidencia.descripcion if incidencia else '' }}</textarea>
+        </div>
+        <div class="form-group form-full">
+          <label>Evidencia / Notas adicionales</label>
+          <textarea name="evidencia" class="form-control" rows="2">{{ incidencia.evidencia if incidencia else '' }}</textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="{{ url_for('incidencias') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if incidencia else 'Guardar' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

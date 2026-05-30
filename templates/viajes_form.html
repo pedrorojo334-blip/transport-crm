@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('viajes') }}" class="btn btn-outline">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Cliente <span class="required">*</span></label>
+          <select name="cliente_id" class="form-control" required>
+            <option value="">Seleccionar cliente…</option>
+            {% for c in clientes %}
+            <option value="{{ c.id }}" {% if viaje and viaje.cliente_id == c.id %}selected{% endif %}>{{ c.empresa }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Estatus</label>
+          <select name="estatus" class="form-control">
+            {% for op in ['cotizado','confirmado','unidad asignada','en carga','en ruta','en descarga','entregado','facturado','pagado','cerrado','cancelado'] %}
+            <option value="{{ op }}" {% if viaje and viaje.estatus == op %}selected{% elif not viaje and op == 'cotizado' %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Origen</label>
+          <input type="text" name="origen" value="{{ viaje.origen if viaje else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Destino</label>
+          <input type="text" name="destino" value="{{ viaje.destino if viaje else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Fecha de carga</label>
+          <input type="date" name="fecha_carga" value="{{ viaje.fecha_carga if viaje else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Fecha de entrega</label>
+          <input type="date" name="fecha_entrega" value="{{ viaje.fecha_entrega if viaje else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Tipo de carga</label>
+          <input type="text" name="tipo_carga" value="{{ viaje.tipo_carga if viaje else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Peso aproximado</label>
+          <input type="text" name="peso_aproximado" value="{{ viaje.peso_aproximado if viaje else '' }}" class="form-control" placeholder="Ej: 20 tons">
+        </div>
+        <div class="form-group">
+          <label>Tipo de unidad requerida</label>
+          <select name="tipo_unidad_requerida" class="form-control">
+            <option value="">Seleccionar…</option>
+            {% for op in ['Trailer Caja Seca','Trailer Plataforma','Trailer Refrigerado','Trailer Tanque','Otro'] %}
+            <option value="{{ op }}" {% if viaje and viaje.tipo_unidad_requerida == op %}selected{% endif %}>{{ op }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Precio pactado ($)</label>
+          <input type="number" name="precio_pactado" value="{{ viaje.precio_pactado if viaje else '' }}" class="form-control" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>Unidad asignada</label>
+          <select name="unidad_id" class="form-control">
+            <option value="">Sin asignar</option>
+            {% for u in unidades %}
+            <option value="{{ u.id }}" {% if viaje and viaje.unidad_id == u.id %}selected{% endif %}>{{ u.numero_economico }} — {{ u.tipo_unidad }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Operador asignado</label>
+          <select name="operador_id" class="form-control">
+            <option value="">Sin asignar</option>
+            {% for o in operadores %}
+            <option value="{{ o.id }}" {% if viaje and viaje.operador_id == o.id %}selected{% endif %}>{{ o.nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label>Observaciones</label>
+          <textarea name="observaciones" class="form-control" rows="3">{{ viaje.observaciones if viaje else '' }}</textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="{{ url_for('viajes') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if viaje else 'Guardar' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

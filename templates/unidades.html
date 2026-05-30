@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Unidades{% endblock %}
+{% block page_title %}Unidades{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('unidades_nuevo') }}" class="btn btn-primary">+ Nueva unidad</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>Eco</th><th>Placas</th><th>Tipo</th><th>Capacidad</th><th>Próx. Mant.</th><th>Seguro</th><th>Estado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for u in unidades %}
+        <tr>
+          <td class="fw-bold">{{ u.numero_economico }}</td>
+          <td>{{ u.placas or '—' }}</td>
+          <td class="text-sm">{{ u.tipo_unidad or '—' }}</td>
+          <td class="text-sm">{{ u.capacidad or '—' }}</td>
+          <td class="text-sm {% if u.proximo_mantenimiento and u.proximo_mantenimiento <= today_7 %}text-warning{% endif %}">
+            {{ u.proximo_mantenimiento or '—' }}
+          </td>
+          <td class="text-sm {% if u.seguro_vigente_hasta and u.seguro_vigente_hasta <= today %}text-danger{% endif %}">
+            {{ u.seguro_vigente_hasta or '—' }}
+          </td>
+          <td>{{ u.estado | badge_unidad | safe }}</td>
+          <td class="actions">
+            <a href="{{ url_for('unidades_editar', id=u.id) }}" class="btn btn-sm btn-outline">Editar</a>
+            <form method="post" action="{{ url_for('unidades_eliminar', id=u.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar unidad {{ u.numero_economico }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No hay unidades registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

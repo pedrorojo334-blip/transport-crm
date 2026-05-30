@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Portal del cliente{% endblock %}
+{% block page_title %}Portal del cliente{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Clientes activos — selecciona para ver su portal</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Empresa</th><th>Contacto</th><th>Teléfono</th><th>Correo</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for c in clientes %}
+        <tr>
+          <td class="text-muted">#{{ c.id }}</td>
+          <td class="fw-bold">{{ c.empresa }}</td>
+          <td class="text-sm">{{ c.contacto or '—' }}</td>
+          <td class="text-sm">{{ c.telefono or '—' }}</td>
+          <td class="text-sm">{{ c.correo or '—' }}</td>
+          <td>
+            <a href="{{ url_for('portal_cliente', cliente_id=c.id) }}" class="btn btn-sm btn-primary" target="_blank">Ver portal →</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No hay clientes activos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

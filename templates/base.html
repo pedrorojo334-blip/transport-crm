@@ -45,7 +45,40 @@
       <a href="{{ url_for('documentos') }}" class="nav-item {% if 'documento' in request.endpoint %}active{% endif %}">
         <span class="nav-icon">📁</span> Documentos
       </a>
+      <div class="nav-section">FINANZAS</div>
+      <a href="{{ url_for('gastos') }}" class="nav-item {% if 'gastos' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">💸</span> Gastos por viaje
+      </a>
+      <a href="{{ url_for('liquidaciones') }}" class="nav-item {% if 'liquidaciones' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">💵</span> Liquidaciones
+      </a>
+      <a href="{{ url_for('cotizaciones') }}" class="nav-item {% if 'cotizacion' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">📋</span> Cotizador
+      </a>
+      <div class="nav-section">FLOTA</div>
+      <a href="{{ url_for('combustible') }}" class="nav-item {% if 'combustible' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">⛽</span> Combustible
+      </a>
+      <a href="{{ url_for('taller') }}" class="nav-item {% if 'taller' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">🔧</span> Taller
+      </a>
+      <a href="{{ url_for('llantas') }}" class="nav-item {% if 'llanta' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">⚙️</span> Llantas
+      </a>
+      <a href="{{ url_for('mapa') }}" class="nav-item {% if 'mapa' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">🗺️</span> Mapa GPS
+      </a>
+      <div class="nav-section">DOCUMENTOS</div>
+      <a href="{{ url_for('carta_porte') }}" class="nav-item {% if 'carta_porte' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">📄</span> Carta Porte
+      </a>
+      <a href="{{ url_for('portal_index') }}" class="nav-item {% if 'portal' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">🌐</span> Portal Cliente
+      </a>
       <div class="nav-section">HERRAMIENTAS</div>
+      <a href="{{ url_for('reportes') }}" class="nav-item {% if 'reportes' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">📊</span> Reportes
+      </a>
       <a href="{{ url_for('asistente') }}" class="nav-item {% if 'asistente' in request.endpoint %}active{% endif %}">
         <span class="nav-icon">🤖</span> Asistente IA
       </a>

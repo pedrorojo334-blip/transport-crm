@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Reportes de rentabilidad{% endblock %}
+{% block page_title %}Reportes de rentabilidad{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="report-grid" style="margin-bottom:20px;">
+  <div class="stat-card stat-success">
+    <div class="stat-number">${{ '{:,.0f}'.format(ingresos) }}</div>
+    <div class="stat-label">Ingresos cobrados</div>
+  </div>
+  <div class="stat-card stat-danger">
+    <div class="stat-number">${{ '{:,.0f}'.format(costos_total) }}</div>
+    <div class="stat-label">Costos totales</div>
+  </div>
+  <div class="stat-card {% if margen >= 0 %}stat-success{% else %}stat-danger{% endif %}">
+    <div class="stat-number">${{ '{:,.0f}'.format(margen) }}</div>
+    <div class="stat-label">Margen neto</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ '{:.2f}'.format(rendimiento_flota) if rendimiento_flota else '—' }}</div>
+    <div class="stat-label">Rendimiento flota (km/L)</div>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <!-- Desglose de costos -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">Desglose de costos</span></div>
+    <div class="card-body p-0">
+      <table class="table">
+        <thead><tr><th>Categoría</th><th>Monto</th><th>% del total</th></tr></thead>
+        <tbody>
+          {% for cat, val in costos_desglose.items() %}
+          {% set pct = (val / costos_total * 100) if costos_total > 0 else 0 %}
+          <tr>
+            <td>{{ cat }}</td>
+            <td class="fw-bold">${{ '{:,.2f}'.format(val) }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="progress-bar" style="width:80px;">
+                  <div class="progress-fill fill-green" style="width:{{ pct|round|int }}%"></div>
+                </div>
+                <span class="text-sm">{{ '{:.1f}'.format(pct) }}%</span>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+          <tr style="background:#f9fafb;">
+            <td class="fw-bold">Total costos</td>
+            <td class="fw-bold text-danger">${{ '{:,.2f}'.format(costos_total) }}</td>
+            <td>100%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Top clientes -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">Top 5 clientes por ingresos</span></div>
+    <div class="card-body p-0">
+      <table class="table">
+        <thead><tr><th>Cliente</th><th>Viajes</th><th>Ingresos</th></tr></thead>
+        <tbody>
+          {% for c in top_clientes %}
+          <tr>
+            <td class="fw-bold">{{ c.empresa or '—' }}</td>
+            <td>{{ c.viajes }}</td>
+            <td class="fw-bold text-success">${{ '{:,.0f}'.format(c.ingresos or 0) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="text-center text-muted py-4">Sin datos.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Top rutas -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">Top 5 rutas por ingreso total</span></div>
+    <div class="card-body p-0">
+      <table class="table">
+        <thead><tr><th>Ruta</th><th>Viajes</th><th>Precio prom.</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for r in top_rutas %}
+          <tr>
+            <td class="text-sm fw-bold">{{ r.origen or '—' }} → {{ r.destino or '—' }}</td>
+            <td>{{ r.viajes }}</td>
+            <td>${{ '{:,.0f}'.format(r.precio_prom or 0) }}</td>
+            <td class="fw-bold text-success">${{ '{:,.0f}'.format(r.total or 0) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-muted py-4">Sin datos.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Resumen ejecutivo -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">Resumen ejecutivo</span></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div>
+          <label>Ingresos totales</label>
+          <p class="fw-bold" style="font-size:18px;color:var(--success);">${{ '{:,.2f}'.format(ingresos) }}</p>
+        </div>
+        <div>
+          <label>Costos operativos</label>
+          <p class="fw-bold" style="font-size:18px;color:var(--danger);">${{ '{:,.2f}'.format(costos_total) }}</p>
+        </div>
+        <div>
+          <label>Margen bruto</label>
+          <p class="fw-bold" style="font-size:18px;color:{% if margen >= 0 %}var(--primary){% else %}var(--danger){% endif %};">${{ '{:,.2f}'.format(margen) }}</p>
+        </div>
+        <div>
+          <label>% Margen</label>
+          <p class="fw-bold" style="font-size:18px;">
+            {% if ingresos > 0 %}{{ '{:.1f}'.format(margen / ingresos * 100) }}%{% else %}—{% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

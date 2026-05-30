@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('combustible') }}" class="btn btn-outline">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Unidad <span class="required">*</span></label>
+          <select name="unidad_id" class="form-control" required>
+            <option value="">Seleccionar unidad…</option>
+            {% for u in unidades %}
+            <option value="{{ u.id }}" {% if reg and reg.unidad_id == u.id %}selected{% endif %}>{{ u.numero_economico }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Viaje (opcional)</label>
+          <select name="viaje_id" class="form-control">
+            <option value="">Sin viaje</option>
+            {% for v in viajes %}
+            <option value="{{ v.id }}" {% if reg and reg.viaje_id == v.id %}selected{% endif %}>#{{ v.id }} — {{ v.origen }} → {{ v.destino }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Litros cargados</label>
+          <input type="number" id="litros" name="litros" value="{{ reg.litros if reg else '' }}" class="form-control" step="0.01" min="0" oninput="calcMonto()">
+        </div>
+        <div class="form-group">
+          <label>Precio por litro ($)</label>
+          <input type="number" id="precio_litro" name="precio_litro" value="{{ reg.precio_litro if reg else '' }}" class="form-control" step="0.01" min="0" oninput="calcMonto()">
+        </div>
+        <div class="form-group">
+          <label>Monto total ($) <span class="text-muted">(calculado)</span></label>
+          <input type="number" id="monto_display" class="form-control" step="0.01" readonly style="background:#f9fafb;">
+        </div>
+        <div class="form-group">
+          <label>Kilometraje actual</label>
+          <input type="number" name="kilometraje" value="{{ reg.kilometraje if reg else '' }}" class="form-control" min="0">
+        </div>
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" name="fecha" value="{{ reg.fecha if reg else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Lugar / Estación</label>
+          <input type="text" name="lugar" value="{{ reg.lugar if reg else '' }}" class="form-control" placeholder="Ej: Pemex Saltillo">
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="{{ url_for('combustible') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if reg else 'Registrar carga' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function calcMonto() {
+  const l = parseFloat(document.getElementById('litros').value) || 0;
+  const p = parseFloat(document.getElementById('precio_litro').value) || 0;
+  document.getElementById('monto_display').value = (l * p).toFixed(2);
+}
+calcMonto();
+</script>
+{% endblock %}

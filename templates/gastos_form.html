@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('gastos') }}" class="btn btn-outline">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Viaje</label>
+          <select name="viaje_id" class="form-control">
+            <option value="">Sin viaje asociado</option>
+            {% for v in viajes %}
+            <option value="{{ v.id }}"
+              {% if gasto and gasto.viaje_id == v.id %}selected
+              {% elif viaje_id_pre and viaje_id_pre|int == v.id %}selected
+              {% endif %}>#{{ v.id }} — {{ v.origen }} → {{ v.destino }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tipo <span class="required">*</span></label>
+          <select name="tipo" class="form-control" required>
+            {% for op in ['combustible','caseta','viatico','reparacion','otro'] %}
+            <option value="{{ op }}" {% if gasto and gasto.tipo == op %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label>Concepto</label>
+          <input type="text" name="concepto" value="{{ gasto.concepto if gasto else '' }}" class="form-control" placeholder="Descripción del gasto">
+        </div>
+        <div class="form-group">
+          <label>Monto ($)</label>
+          <input type="number" name="monto" value="{{ gasto.monto if gasto else '' }}" class="form-control" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" name="fecha" value="{{ gasto.fecha if gasto else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Responsable</label>
+          <input type="text" name="responsable" value="{{ gasto.responsable if gasto else '' }}" class="form-control" placeholder="Nombre del responsable">
+        </div>
+        <div class="form-group">
+          <label>Comprobante / Referencia</label>
+          <input type="text" name="comprobante" value="{{ gasto.comprobante if gasto else '' }}" class="form-control" placeholder="Número de folio, factura, etc.">
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="{{ url_for('gastos') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if gasto else 'Guardar' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

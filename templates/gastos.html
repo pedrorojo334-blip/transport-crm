@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Gastos por viaje{% endblock %}
+{% block page_title %}Gastos por viaje{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('gastos_nuevo') }}" class="btn btn-primary">+ Nuevo gasto</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header flex-wrap">
+    <form method="get" class="search-form">
+      <select name="viaje_id" class="form-control-sm" onchange="this.form.submit()">
+        <option value="">Todos los viajes</option>
+        {% for v in viajes %}
+        <option value="{{ v.id }}" {% if viaje_id and viaje_id|int == v.id %}selected{% endif %}>#{{ v.id }} — {{ v.origen }} → {{ v.destino }}</option>
+        {% endfor %}
+      </select>
+      {% if viaje_id %}<a href="{{ url_for('gastos') }}" class="btn btn-outline">Limpiar filtro</a>{% endif %}
+    </form>
+    <span class="text-muted text-sm">{{ gastos|length }} gasto(s) — Total: <strong>${{ '{:,.2f}'.format(total) }}</strong></span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Viaje</th><th>Tipo</th><th>Concepto</th><th>Monto</th><th>Fecha</th><th>Responsable</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for g in gastos %}
+        <tr>
+          <td class="text-muted">#{{ g.id }}</td>
+          <td class="text-sm">{% if g.viaje_id %}#{{ g.viaje_id }} {{ g.origen or '' }} → {{ g.destino or '' }}{% else %}—{% endif %}</td>
+          <td><span class="badge badge-gray">{{ g.tipo or '—' }}</span></td>
+          <td>{{ g.concepto or '—' }}</td>
+          <td class="fw-bold">${{ '{:,.2f}'.format(g.monto) if g.monto else '—' }}</td>
+          <td class="text-sm">{{ g.fecha or '—' }}</td>
+          <td class="text-sm">{{ g.responsable or '—' }}</td>
+          <td class="actions">
+            <a href="{{ url_for('gastos_editar', id=g.id) }}" class="btn btn-sm btn-outline">Editar</a>
+            <form method="post" action="{{ url_for('gastos_eliminar', id=g.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar gasto #{{ g.id }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No hay gastos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

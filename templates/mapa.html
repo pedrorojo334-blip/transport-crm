@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Mapa GPS{% endblock %}
+{% block page_title %}Mapa GPS de flota{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<div class="map-layout">
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><span class="card-title">Ubicación de unidades</span></div>
+      <div class="card-body" style="padding:0;">
+        <div id="map"></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Leyenda</span></div>
+      <div class="card-body">
+        <p class="text-sm" style="margin-bottom:8px;">🟢 Disponible &nbsp; 🔵 En viaje &nbsp; 🟡 Mantenimiento</p>
+        <hr style="border-color:var(--border);margin:12px 0;">
+        {% for u in unidades %}
+        <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+          <div class="fw-bold text-sm">{{ u.numero_economico }} — {{ u.tipo_unidad or '' }}</div>
+          <div class="text-sm text-muted">{{ u.ultima_ubicacion or 'Sin ubicación registrada' }}</div>
+          {% if u.ultima_lat and u.ultima_lon %}
+          <div class="text-sm">📍 {{ '{:.4f}'.format(u.ultima_lat) }}, {{ '{:.4f}'.format(u.ultima_lon) }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <div class="card-header"><span class="card-title">Actualizar ubicación manualmente</span></div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead><tr><th>Unidad</th><th>Estado</th><th>Última ubicación</th><th>Actualizar</th></tr></thead>
+      <tbody>
+        {% for u in unidades %}
+        <tr>
+          <td class="fw-bold">{{ u.numero_economico }}</td>
+          <td>{{ u.estado | badge_unidad | safe }}</td>
+          <td class="text-sm text-muted">{{ u.ultima_ubicacion or '—' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('mapa_actualizar', id=u.id) }}" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input type="text" name="ultima_ubicacion" placeholder="Ciudad, Estado" value="{{ u.ultima_ubicacion or '' }}" class="form-control-sm" style="width:160px;">
+              <input type="number" name="ultima_lat" placeholder="Lat" value="{{ u.ultima_lat or '' }}" class="form-control-sm" style="width:90px;" step="0.0001">
+              <input type="number" name="ultima_lon" placeholder="Lon" value="{{ u.ultima_lon or '' }}" class="form-control-sm" style="width:90px;" step="0.0001">
+              <button type="submit" class="btn btn-sm btn-primary">Guardar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const map = L.map('map').setView([23.6345, -102.5528], 5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+
+const unidades = {{ unidades | tojson }};
+unidades.forEach(u => {
+    if (u.ultima_lat && u.ultima_lon) {
+        const color = u.estado === 'disponible' ? '🟢' : u.estado === 'en viaje' ? '🔵' : '🟡';
+        L.marker([u.ultima_lat, u.ultima_lon])
+            .addTo(map)
+            .bindPopup(`<b>${color} ${u.numero_economico}</b><br>${u.tipo_unidad || ''}<br>Estado: ${u.estado || '—'}<br>${u.ultima_ubicacion || ''}`);
+    }
+});
+</script>
+{% endblock %}

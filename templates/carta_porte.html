@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Carta Porte{% endblock %}
+{% block page_title %}Carta Porte{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('carta_porte_nuevo') }}" class="btn btn-primary">+ Nueva carta porte</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">{{ cartas|length }} carta(s) porte</span>
+    <span class="text-muted text-sm">Generador de estructura — sin timbrado SAT</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Folio</th><th>Viaje</th><th>Remitente</th><th>Destinatario</th><th>Mercancía</th><th>Peso</th><th>Valor</th><th>Estatus</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for c in cartas %}
+        <tr>
+          <td class="text-muted">#{{ c.id }}</td>
+          <td class="fw-bold">{{ c.numero_folio or '—' }}</td>
+          <td class="text-sm">{% if c.viaje_id %}#{{ c.viaje_id }} {{ c.origen or '' }} → {{ c.destino or '' }}{% else %}—{% endif %}</td>
+          <td class="text-sm">{{ c.remitente or '—' }}</td>
+          <td class="text-sm">{{ c.destinatario or '—' }}</td>
+          <td class="text-sm">{{ (c.descripcion_mercancia or '—')[:40] }}{% if c.descripcion_mercancia and c.descripcion_mercancia|length > 40 %}…{% endif %}</td>
+          <td class="text-sm">{{ '{:,.0f}'.format(c.peso_bruto) if c.peso_bruto else '—' }} {{ c.unidad_peso or '' }}</td>
+          <td class="text-sm">${{ '{:,.0f}'.format(c.valor_mercancia) if c.valor_mercancia else '—' }} {{ c.moneda or '' }}</td>
+          <td><span class="badge {% if c.estatus == 'generada' %}badge-green{% else %}badge-gray{% endif %}">{{ c.estatus or '—' }}</span></td>
+          <td class="actions">
+            <form method="post" action="{{ url_for('carta_porte_eliminar', id=c.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar carta porte #{{ c.id }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No hay cartas porte registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

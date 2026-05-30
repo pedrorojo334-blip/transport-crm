@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal — {{ cliente.empresa }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+<style>
+  body { background: #f3f4f6; }
+  .portal-container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+  .portal-back { display: inline-block; margin-bottom: 16px; color: #9ca3af; font-size: 13px; }
+  .portal-back:hover { color: #e5e7eb; }
+</style>
+</head>
+<body>
+<div class="portal-container">
+  <div class="portal-header">
+    <div class="portal-logo">🚛 TransportCRM — Portal del Cliente</div>
+    <div class="portal-sub">Seguimiento de servicios para {{ cliente.empresa }}</div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}{% endif %}
+  {% endwith %}
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-header">
+      <span class="card-title">Información del cliente</span>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div><label>Empresa</label><p class="fw-bold">{{ cliente.empresa }}</p></div>
+        <div><label>Contacto</label><p>{{ cliente.contacto or '—' }}</p></div>
+        <div><label>Teléfono</label><p>{{ cliente.telefono or '—' }}</p></div>
+        <div><label>Correo</label><p>{{ cliente.correo or '—' }}</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-header">
+      <span class="card-title">Mis viajes recientes</span>
+      <span class="text-muted text-sm">Últimos 20 viajes</span>
+    </div>
+    <div class="card-body p-0">
+      <table class="table">
+        <thead>
+          <tr><th>#</th><th>Origen</th><th>Destino</th><th>Carga</th><th>Fecha carga</th><th>Fecha entrega</th><th>Unidad</th><th>Operador</th><th>Precio</th><th>Estatus</th></tr>
+        </thead>
+        <tbody>
+          {% for v in viajes %}
+          <tr>
+            <td class="text-muted">#{{ v.id }}</td>
+            <td class="text-sm">{{ v.origen or '—' }}</td>
+            <td class="text-sm">{{ v.destino or '—' }}</td>
+            <td class="text-sm">{{ v.tipo_carga or '—' }}</td>
+            <td class="text-sm">{{ v.fecha_carga or '—' }}</td>
+            <td class="text-sm">{{ v.fecha_entrega or '—' }}</td>
+            <td class="text-sm">{{ v.unidad_nombre or '—' }}</td>
+            <td class="text-sm">{{ v.op_nombre or '—' }}</td>
+            <td class="fw-bold">${{ '{:,.0f}'.format(v.precio_pactado) if v.precio_pactado else '—' }}</td>
+            <td>{{ v.estatus | badge_viaje | safe }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="10" class="text-center text-muted py-4">Sin viajes registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Mis facturas</span>
+    </div>
+    <div class="card-body p-0">
+      <table class="table">
+        <thead>
+          <tr><th>#</th><th>Número</th><th>Monto</th><th>Emisión</th><th>Límite pago</th><th>Estatus</th></tr>
+        </thead>
+        <tbody>
+          {% for f in facturas %}
+          <tr>
+            <td class="text-muted">#{{ f.id }}</td>
+            <td class="fw-bold">{{ f.numero_factura or '—' }}</td>
+            <td>${{ '{:,.2f}'.format(f.monto) if f.monto else '—' }}</td>
+            <td class="text-sm">{{ f.fecha_emision or '—' }}</td>
+            <td class="text-sm">{{ f.fecha_limite_pago or '—' }}</td>
+            <td>{{ f.estatus | badge_factura | safe }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">Sin facturas registradas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:24px;">
+    <a href="{{ url_for('portal_index') }}" style="color:var(--muted);font-size:12px;">← Volver al portal</a>
+  </div>
+</div>
+</body>
+</html>

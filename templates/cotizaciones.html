@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Cotizaciones{% endblock %}
+{% block page_title %}Cotizador automático{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('cotizaciones_nuevo') }}" class="btn btn-primary">+ Nueva cotización</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">{{ cotizaciones|length }} cotización(es)</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Cliente</th><th>Ruta</th><th>Tipo carga</th><th>Unidad</th><th>Precio sugerido</th><th>Precio final</th><th>Requerida</th><th>Estatus</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for c in cotizaciones %}
+        <tr>
+          <td class="text-muted">#{{ c.id }}</td>
+          <td class="fw-bold">{{ c.empresa or '—' }}</td>
+          <td class="text-sm">{{ c.origen or '—' }} → {{ c.destino or '—' }}</td>
+          <td class="text-sm">{{ c.tipo_carga or '—' }}</td>
+          <td class="text-sm">{{ c.tipo_unidad or '—' }}</td>
+          <td class="text-muted">${{ '{:,.0f}'.format(c.precio_sugerido) if c.precio_sugerido else '—' }}</td>
+          <td class="fw-bold">${{ '{:,.0f}'.format(c.precio_final) if c.precio_final else '—' }}</td>
+          <td class="text-sm">{{ c.fecha_requerida or '—' }}</td>
+          <td>{{ c.estatus | badge_cotizacion | safe }}</td>
+          <td class="actions">
+            <a href="{{ url_for('cotizaciones_editar', id=c.id) }}" class="btn btn-sm btn-outline">Editar</a>
+            {% if c.estatus not in ('convertida',) %}
+            <form method="post" action="{{ url_for('cotizaciones_convertir', id=c.id) }}" class="inline" onsubmit="return confirmar('¿Convertir cotización #{{ c.id }} a viaje?')">
+              <button type="submit" class="btn btn-sm btn-primary">→ Viaje</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{{ url_for('cotizaciones_eliminar', id=c.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar cotización #{{ c.id }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No hay cotizaciones registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

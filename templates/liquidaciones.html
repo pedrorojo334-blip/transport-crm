@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Liquidaciones de operador{% endblock %}
+{% block page_title %}Liquidaciones de operador{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('liquidaciones_nuevo') }}" class="btn btn-primary">+ Nueva liquidación</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">{{ liquidaciones|length }} liquidación(es)</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Operador</th><th>Viaje</th><th>Acordado</th><th>Anticipo</th><th>Deducciones</th><th>Finiquito</th><th>Estatus</th><th>Fecha pago</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for l in liquidaciones %}
+        <tr>
+          <td class="text-muted">#{{ l.id }}</td>
+          <td class="fw-bold">{{ l.op_nombre or '—' }}</td>
+          <td class="text-sm">{% if l.viaje_id %}#{{ l.viaje_id }} {{ l.origen or '' }} → {{ l.destino or '' }}{% else %}—{% endif %}</td>
+          <td>${{ '{:,.2f}'.format(l.monto_acordado) }}</td>
+          <td class="text-muted">${{ '{:,.2f}'.format(l.anticipo) }}</td>
+          <td class="text-danger">${{ '{:,.2f}'.format(l.deducciones) }}</td>
+          <td class="fw-bold {% if l.finiquito and l.finiquito > 0 %}text-success{% else %}text-danger{% endif %}">${{ '{:,.2f}'.format(l.finiquito or 0) }}</td>
+          <td>{{ l.estatus | badge_liq | safe }}</td>
+          <td class="text-sm">{{ l.fecha_pago or '—' }}</td>
+          <td class="actions">
+            <a href="{{ url_for('liquidaciones_editar', id=l.id) }}" class="btn btn-sm btn-outline">Editar</a>
+            <form method="post" action="{{ url_for('liquidaciones_eliminar', id=l.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar liquidación #{{ l.id }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No hay liquidaciones registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

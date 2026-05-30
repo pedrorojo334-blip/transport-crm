@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('cotizaciones') }}" class="btn btn-outline">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Cliente</label>
+          <select name="cliente_id" class="form-control">
+            <option value="">Sin cliente</option>
+            {% for cl in clientes %}
+            <option value="{{ cl.id }}" {% if cot and cot.cliente_id == cl.id %}selected{% endif %}>{{ cl.empresa }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tipo de unidad</label>
+          <select id="tipo_unidad" name="tipo_unidad" class="form-control" onchange="buscarTarifa()">
+            <option value="">Seleccionar…</option>
+            {% for op in ['Trailer Caja Seca','Trailer Plataforma','Trailer Refrigerado','Trailer Tanque','Otro'] %}
+            <option value="{{ op }}" {% if cot and cot.tipo_unidad == op %}selected{% endif %}>{{ op }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Origen</label>
+          <input type="text" id="origen" name="origen" value="{{ cot.origen if cot else '' }}" class="form-control" placeholder="Ciudad de origen" oninput="buscarTarifa()">
+        </div>
+        <div class="form-group">
+          <label>Destino</label>
+          <input type="text" id="destino" name="destino" value="{{ cot.destino if cot else '' }}" class="form-control" placeholder="Ciudad de destino" oninput="buscarTarifa()">
+        </div>
+        <div class="form-group">
+          <label>Tipo de carga</label>
+          <input type="text" name="tipo_carga" value="{{ cot.tipo_carga if cot else '' }}" class="form-control" placeholder="Ej: Alimentos, Electrónica">
+        </div>
+        <div class="form-group">
+          <label>Peso aproximado</label>
+          <input type="text" name="peso_aproximado" value="{{ cot.peso_aproximado if cot else '' }}" class="form-control" placeholder="Ej: 20 tons">
+        </div>
+        <div class="form-group">
+          <label>Distancia (km)</label>
+          <input type="number" id="distancia_km" name="distancia_km" value="{{ cot.distancia_km if cot else '' }}" class="form-control" min="0">
+        </div>
+        <div class="form-group">
+          <label>Fecha requerida</label>
+          <input type="date" name="fecha_requerida" value="{{ cot.fecha_requerida if cot else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Precio sugerido ($) <span id="tarifa_badge" class="badge badge-blue" style="display:none;">Tarifa encontrada</span></label>
+          <input type="number" id="precio_sugerido" name="precio_sugerido" value="{{ cot.precio_sugerido if cot else '' }}" class="form-control" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>Precio final ($)</label>
+          <input type="number" name="precio_final" value="{{ cot.precio_final if cot else '' }}" class="form-control" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>Estatus</label>
+          <select name="estatus" class="form-control">
+            {% for op in ['pendiente','aceptada','rechazada','convertida'] %}
+            <option value="{{ op }}" {% if cot and cot.estatus == op %}selected{% elif not cot and op == 'pendiente' %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label>Observaciones</label>
+          <textarea name="observaciones" class="form-control" rows="2">{{ cot.observaciones if cot else '' }}</textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="{{ url_for('cotizaciones') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if cot else 'Guardar cotización' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let buscarTimeout = null;
+function buscarTarifa() {
+  clearTimeout(buscarTimeout);
+  buscarTimeout = setTimeout(() => {
+    const origen = document.getElementById('origen').value.trim();
+    const destino = document.getElementById('destino').value.trim();
+    const tipo = document.getElementById('tipo_unidad').value;
+    if (origen.length < 3 || destino.length < 3) return;
+    fetch(`/api/tarifa?origen=${encodeURIComponent(origen)}&destino=${encodeURIComponent(destino)}&tipo_unidad=${encodeURIComponent(tipo)}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.encontrada) {
+          document.getElementById('precio_sugerido').value = data.precio_sugerido.toFixed(2);
+          if (data.distancia_km) document.getElementById('distancia_km').value = data.distancia_km;
+          document.getElementById('tarifa_badge').style.display = 'inline-block';
+        } else {
+          document.getElementById('tarifa_badge').style.display = 'none';
+        }
+      }).catch(() => {});
+  }, 600);
+}
+</script>
+{% endblock %}

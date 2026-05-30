@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('liquidaciones') }}" class="btn btn-outline">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Operador <span class="required">*</span></label>
+          <select name="operador_id" class="form-control" required>
+            <option value="">Seleccionar operador…</option>
+            {% for o in operadores %}
+            <option value="{{ o.id }}" {% if liq and liq.operador_id == o.id %}selected{% endif %}>{{ o.nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Viaje</label>
+          <select name="viaje_id" class="form-control">
+            <option value="">Sin viaje asociado</option>
+            {% for v in viajes %}
+            <option value="{{ v.id }}" {% if liq and liq.viaje_id == v.id %}selected{% endif %}>#{{ v.id }} — {{ v.origen }} → {{ v.destino }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Monto acordado ($)</label>
+          <input type="number" id="monto_acordado" name="monto_acordado" value="{{ liq.monto_acordado if liq else '' }}" class="form-control" step="0.01" min="0" oninput="calcFiniquito()">
+        </div>
+        <div class="form-group">
+          <label>Anticipo ($)</label>
+          <input type="number" id="anticipo" name="anticipo" value="{{ liq.anticipo if liq else '' }}" class="form-control" step="0.01" min="0" oninput="calcFiniquito()">
+        </div>
+        <div class="form-group">
+          <label>Deducciones ($)</label>
+          <input type="number" id="deducciones" name="deducciones" value="{{ liq.deducciones if liq else '' }}" class="form-control" step="0.01" min="0" oninput="calcFiniquito()">
+        </div>
+        <div class="form-group">
+          <label>Estatus</label>
+          <select name="estatus" class="form-control">
+            {% for op in ['pendiente','pagada'] %}
+            <option value="{{ op }}" {% if liq and liq.estatus == op %}selected{% elif not liq and op == 'pendiente' %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha de pago</label>
+          <input type="date" name="fecha_pago" value="{{ liq.fecha_pago if liq else '' }}" class="form-control">
+        </div>
+        <div class="form-group form-full">
+          <label>Observaciones</label>
+          <textarea name="observaciones" class="form-control" rows="2">{{ liq.observaciones if liq else '' }}</textarea>
+        </div>
+      </div>
+
+      <div class="liq-calc">
+        <div class="liq-calc-row"><span>Monto acordado:</span> <span id="disp_monto">$0.00</span></div>
+        <div class="liq-calc-row"><span>— Anticipo:</span> <span id="disp_anticipo">$0.00</span></div>
+        <div class="liq-calc-row"><span>— Deducciones:</span> <span id="disp_deducciones">$0.00</span></div>
+        <div class="liq-calc-row fw-bold" style="border-top:1px solid #bae6fd;margin-top:6px;padding-top:6px;">
+          <span>Finiquito a pagar:</span>
+          <span class="liq-finiquito" id="disp_finiquito">$0.00</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('liquidaciones') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if liq else 'Guardar' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function fmt(n) { return '$' + n.toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function calcFiniquito() {
+  const m = parseFloat(document.getElementById('monto_acordado').value) || 0;
+  const a = parseFloat(document.getElementById('anticipo').value) || 0;
+  const d = parseFloat(document.getElementById('deducciones').value) || 0;
+  const f = m - a - d;
+  document.getElementById('disp_monto').textContent = fmt(m);
+  document.getElementById('disp_anticipo').textContent = fmt(a);
+  document.getElementById('disp_deducciones').textContent = fmt(d);
+  const el = document.getElementById('disp_finiquito');
+  el.textContent = fmt(f);
+  el.style.color = f >= 0 ? 'var(--primary)' : 'var(--danger)';
+}
+calcFiniquito();
+</script>
+{% endblock %}

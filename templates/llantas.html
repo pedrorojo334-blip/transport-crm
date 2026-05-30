@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Control de llantas{% endblock %}
+{% block page_title %}Control de llantas{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('llantas_nuevo') }}" class="btn btn-primary">+ Nueva llanta</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">{{ llantas|length }} llanta(s) en inventario</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Unidad</th><th>Posición</th><th>Marca / Modelo</th><th>Serie</th><th>Desgaste</th><th>Instalación</th><th>Estatus</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for l in llantas %}
+        {% set pct = l.pct_desgaste or 0 %}
+        <tr>
+          <td class="text-muted">#{{ l.id }}</td>
+          <td class="fw-bold">{{ l.numero_economico or '—' }}</td>
+          <td class="text-sm">{{ l.posicion or '—' }}</td>
+          <td class="text-sm">{{ l.marca or '—' }} {{ l.modelo or '' }}</td>
+          <td class="text-sm text-muted">{{ l.serie or '—' }}</td>
+          <td style="min-width:120px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="progress-bar" style="flex:1;">
+                <div class="progress-fill {% if pct >= 90 %}fill-red{% elif pct >= 70 %}fill-yellow{% else %}fill-green{% endif %}" style="width:{{ [pct, 100]|min }}%"></div>
+              </div>
+              <span class="text-sm {% if pct >= 90 %}text-danger{% elif pct >= 70 %}text-warning{% else %}text-success{% endif %}">{{ pct }}%</span>
+            </div>
+          </td>
+          <td class="text-sm">{{ l.fecha_instalacion or '—' }}</td>
+          <td>{{ l.estatus | badge_llanta | safe }}</td>
+          <td class="actions">
+            <a href="{{ url_for('llantas_editar', id=l.id) }}" class="btn btn-sm btn-outline">Editar</a>
+            <form method="post" action="{{ url_for('llantas_eliminar', id=l.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar llanta #{{ l.id }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-4">No hay llantas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

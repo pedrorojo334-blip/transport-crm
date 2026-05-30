@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('taller') }}" class="btn btn-outline">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Unidad <span class="required">*</span></label>
+          <select name="unidad_id" class="form-control" required>
+            <option value="">Seleccionar unidad…</option>
+            {% for u in unidades %}
+            <option value="{{ u.id }}" {% if orden and orden.unidad_id == u.id %}selected{% endif %}>{{ u.numero_economico }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tipo de servicio</label>
+          <select name="tipo" class="form-control">
+            {% for op in ['preventivo','correctivo','emergencia'] %}
+            <option value="{{ op }}" {% if orden and orden.tipo == op %}selected{% elif not orden and op == 'preventivo' %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label>Descripción del servicio</label>
+          <input type="text" name="descripcion" value="{{ orden.descripcion if orden else '' }}" class="form-control" placeholder="Ej: Cambio de aceite y filtros">
+        </div>
+        <div class="form-group">
+          <label>Nombre del taller</label>
+          <input type="text" name="taller_nombre" value="{{ orden.taller_nombre if orden else '' }}" class="form-control" placeholder="Nombre del taller">
+        </div>
+        <div class="form-group">
+          <label>Costo total ($)</label>
+          <input type="number" name="costo" value="{{ orden.costo if orden else '' }}" class="form-control" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>Kilometraje al ingreso</label>
+          <input type="number" name="kilometraje" value="{{ orden.kilometraje if orden else '' }}" class="form-control" min="0">
+        </div>
+        <div class="form-group">
+          <label>Fecha de entrada</label>
+          <input type="date" name="fecha_entrada" value="{{ orden.fecha_entrada if orden else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Fecha de salida</label>
+          <input type="date" name="fecha_salida" value="{{ orden.fecha_salida if orden else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Estatus</label>
+          <select name="estatus" class="form-control">
+            {% for op in ['programado','en proceso','terminado'] %}
+            <option value="{{ op }}" {% if orden and orden.estatus == op %}selected{% elif not orden and op == 'programado' %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label>Refacciones utilizadas</label>
+          <input type="text" name="refacciones" value="{{ orden.refacciones if orden else '' }}" class="form-control" placeholder="Ej: Aceite 15W-40, filtro aceite, balatas">
+        </div>
+        <div class="form-group form-full">
+          <label>Observaciones</label>
+          <textarea name="observaciones" class="form-control" rows="2">{{ orden.observaciones if orden else '' }}</textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="{{ url_for('taller') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if orden else 'Guardar' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

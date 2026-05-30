@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('llantas') }}" class="btn btn-outline">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Unidad <span class="required">*</span></label>
+          <select name="unidad_id" class="form-control" required>
+            <option value="">Seleccionar unidad…</option>
+            {% for u in unidades %}
+            <option value="{{ u.id }}" {% if llanta and llanta.unidad_id == u.id %}selected{% endif %}>{{ u.numero_economico }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Posición</label>
+          <input type="text" name="posicion" value="{{ llanta.posicion if llanta else '' }}" class="form-control" placeholder="Ej: Delantera Izquierda, Tracción Der. Ext.">
+        </div>
+        <div class="form-group">
+          <label>Marca</label>
+          <input type="text" name="marca" value="{{ llanta.marca if llanta else '' }}" class="form-control" placeholder="Bridgestone, Michelin, etc.">
+        </div>
+        <div class="form-group">
+          <label>Modelo</label>
+          <input type="text" name="modelo" value="{{ llanta.modelo if llanta else '' }}" class="form-control" placeholder="Ej: R22.5, X Multi">
+        </div>
+        <div class="form-group">
+          <label>Número de serie</label>
+          <input type="text" name="serie" value="{{ llanta.serie if llanta else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Fecha de instalación</label>
+          <input type="date" name="fecha_instalacion" value="{{ llanta.fecha_instalacion if llanta else '' }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Km al instalar</label>
+          <input type="number" name="km_instalacion" value="{{ llanta.km_instalacion if llanta else 0 }}" class="form-control" min="0">
+        </div>
+        <div class="form-group">
+          <label>Km actual</label>
+          <input type="number" name="km_actual" value="{{ llanta.km_actual if llanta else 0 }}" class="form-control" min="0">
+        </div>
+        <div class="form-group">
+          <label>Vida útil estimada (km)</label>
+          <input type="number" name="vida_util_km" value="{{ llanta.vida_util_km if llanta else 100000 }}" class="form-control" min="1000">
+        </div>
+        <div class="form-group">
+          <label>Estatus</label>
+          <select name="estatus" class="form-control">
+            {% for op in ['activa','desgastada','retirada'] %}
+            <option value="{{ op }}" {% if llanta and llanta.estatus == op %}selected{% elif not llanta and op == 'activa' %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label>Observaciones</label>
+          <textarea name="observaciones" class="form-control" rows="2">{{ llanta.observaciones if llanta else '' }}</textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="{{ url_for('llantas') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if llanta else 'Guardar' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

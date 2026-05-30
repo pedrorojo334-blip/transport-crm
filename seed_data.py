@@ -95,6 +95,83 @@ def seed():
     conn.executemany("""INSERT INTO tareas (titulo,descripcion,area,responsable,fecha_limite,prioridad,estatus,entidad_tipo,entidad_id)
         VALUES (?,?,?,?,?,?,?,?,?)""", tareas)
 
+    try:
+        # Tarifas de ruta
+        tarifas = [
+            ('Monterrey', 'CDMX', 'Trailer Caja Seca', 5000, 12.5, 940),
+            ('Torreón', 'CDMX', 'Trailer Caja Seca', 4000, 10.0, 1100),
+            ('Veracruz', 'CDMX', 'Trailer Refrigerado', 3500, 9.0, 450),
+            ('León', 'CDMX', 'Trailer Caja Seca', 3000, 8.5, 390),
+            ('Monterrey', 'Guadalajara', 'Trailer Plataforma', 4500, 11.0, 780),
+        ]
+        conn.executemany("INSERT INTO tarifas_ruta (origen,destino,tipo_unidad,precio_base,precio_por_km,distancia_km) VALUES (?,?,?,?,?,?)", tarifas)
+
+        # Gastos por viaje
+        gastos = [
+            (1, 'caseta', 'Casetas autopista MTY-CDMX', 1850.00, '2026-05-24', 'Juan Pérez'),
+            (1, 'combustible', 'Carga combustible en Saltillo', 4200.00, '2026-05-24', 'Juan Pérez'),
+            (1, 'viatico', 'Viáticos operador 2 días', 800.00, '2026-05-25', 'Juan Pérez'),
+            (3, 'caseta', 'Casetas Veracruz-CDMX', 1200.00, '2026-05-20', 'Roberto Fuentes'),
+            (5, 'reparacion', 'Reparación llanta en carretera', 650.00, '2026-05-14', 'Alejandro Torres'),
+        ]
+        conn.executemany("INSERT INTO gastos_viaje (viaje_id,tipo,concepto,monto,fecha,responsable) VALUES (?,?,?,?,?,?)", gastos)
+
+        # Liquidaciones
+        liquidaciones = [
+            (1, 1, 4500.00, 1500.00, 0.00, 3000.00, 'pendiente', None, 'Viaje MTY-CDMX'),
+            (3, 3, 3800.00, 1000.00, 200.00, 2600.00, 'pagada', '2026-05-20', 'Pago transferencia'),
+            (4, 5, 2800.00, 800.00, 0.00, 2000.00, 'pendiente', None, 'Viaje en ruta'),
+        ]
+        conn.executemany("INSERT INTO liquidaciones (operador_id,viaje_id,monto_acordado,anticipo,deducciones,finiquito,estatus,fecha_pago,observaciones) VALUES (?,?,?,?,?,?,?,?,?)", liquidaciones)
+
+        # Combustible
+        combustible_data = [
+            (2, 1, 350.0, 22.50, 7875.0, 312500, None, '2026-05-24', 'Pemex Saltillo'),
+            (3, 3, 280.0, 22.80, 6384.0, 178450, 4.2, '2026-05-20', 'Pemex Veracruz'),
+            (1, 7, 320.0, 23.00, 7360.0, 245800, 3.8, '2026-04-25', 'Pemex Guadalajara'),
+            (5, 5, 290.0, 22.60, 6554.0, 198500, 4.5, '2026-05-14', 'Pemex Torreón'),
+            (2, 9, 310.0, 22.90, 7099.0, 312900, 4.1, '2026-05-21', 'Pemex Puebla'),
+        ]
+        conn.executemany("INSERT INTO combustible_reg (unidad_id,viaje_id,litros,precio_litro,monto_total,kilometraje,rendimiento,fecha,lugar) VALUES (?,?,?,?,?,?,?,?,?)", combustible_data)
+
+        # Taller
+        taller_data = [
+            (4, 'correctivo', 'Cambio de aceite y filtros', 'Taller Montes', 2800.00, 425000, '2026-05-25', None, 'en proceso', 'Aceite 15W-40, filtro aceite, filtro aire', 'Unidad en taller desde hace 4 días'),
+            (1, 'preventivo', 'Revisión de frenos y ajuste', 'Taller Especializado NL', 1500.00, 245200, '2026-05-01', '2026-05-02', 'terminado', 'Balatas delanteras', ''),
+            (3, 'correctivo', 'Reparación sistema refrigeración', 'Taller Frío Express', 4200.00, 178200, '2026-05-09', '2026-05-10', 'terminado', 'Compresor, mangueras', 'Falla detectada durante viaje'),
+        ]
+        conn.executemany("INSERT INTO taller (unidad_id,tipo,descripcion,taller_nombre,costo,kilometraje,fecha_entrada,fecha_salida,estatus,refacciones,observaciones) VALUES (?,?,?,?,?,?,?,?,?,?,?)", taller_data)
+
+        # Llantas (unidad 1)
+        llantas_data = [
+            (1, 'Delantera Izquierda', 'Bridgestone', 'R22.5', 'BS-001-2024', 220000, 245000, 150000, '2024-01-15', 'activa', ''),
+            (1, 'Delantera Derecha', 'Bridgestone', 'R22.5', 'BS-002-2024', 220000, 245000, 150000, '2024-01-15', 'activa', ''),
+            (1, 'Tracción Izq. Ext.', 'Michelin', 'X Multi', 'MI-003-2023', 160000, 245000, 200000, '2023-06-10', 'activa', 'Revisar desgaste'),
+            (1, 'Tracción Izq. Int.', 'Michelin', 'X Multi', 'MI-004-2023', 160000, 245000, 200000, '2023-06-10', 'activa', ''),
+            (1, 'Carreta Der. Ext.', 'Hankook', 'TH22', 'HK-005-2022', 80000, 245000, 180000, '2022-03-20', 'desgastada', 'Cambio urgente requerido'),
+        ]
+        conn.executemany("INSERT INTO llantas (unidad_id,posicion,marca,modelo,serie,km_instalacion,km_actual,vida_util_km,fecha_instalacion,estatus,observaciones) VALUES (?,?,?,?,?,?,?,?,?,?,?)", llantas_data)
+
+        # Cotizaciones
+        cotizaciones_data = [
+            (1, 'Monterrey, NL', 'CDMX, CDMX', 'Electrónica', '18 tons', 'Trailer Caja Seca', 940, '2026-06-05', 16750.0, 16000.0, 'aceptada', 'Cliente confirma por correo'),
+            (2, 'Torreón, Coah', 'Guadalajara, Jal', 'Alimentos', '22 tons', 'Trailer Caja Seca', 780, '2026-06-10', 12580.0, None, 'pendiente', 'Esperando confirmación'),
+            (3, 'Veracruz, Ver', 'Puebla, Pue', 'Textiles', '10 tons', 'Trailer Caja Seca', 320, '2026-06-03', 6230.0, 6000.0, 'convertida', 'Convertida a viaje #6'),
+        ]
+        conn.executemany("INSERT INTO cotizaciones (cliente_id,origen,destino,tipo_carga,peso_aproximado,tipo_unidad,distancia_km,fecha_requerida,precio_sugerido,precio_final,estatus,observaciones) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", cotizaciones_data)
+
+        # Cartas Porte
+        cartas = [
+            (1, 'CP-2026-001', 'Grupo Industrial Monterrey SA de CV', 'Destinatario CDMX SA', 'Equipo electrónico empacado', 15000.0, 'KGM', 285000.0, 'MXN', 'generada'),
+            (3, 'CP-2026-002', 'Exportaciones del Golfo SC', 'Comercializadora CDMX', 'Productos refrigerados varios', 18000.0, 'KGM', 320000.0, 'MXN', 'borrador'),
+        ]
+        conn.executemany("INSERT INTO carta_porte (viaje_id,numero_folio,remitente,destinatario,descripcion_mercancia,peso_bruto,unidad_peso,valor_mercancia,moneda,estatus) VALUES (?,?,?,?,?,?,?,?,?,?)", cartas)
+
+        conn.commit()
+        print("  → Tarifas, gastos, liquidaciones, combustible, taller, llantas, cotizaciones, cartas porte cargados")
+    except Exception as e:
+        print(f"  → Datos adicionales omitidos (pueden ya existir): {e}")
+
     conn.commit()
     conn.close()
     print("Datos de prueba cargados correctamente.")

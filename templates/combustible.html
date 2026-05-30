@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Control de combustible{% endblock %}
+{% block page_title %}Control de combustible{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('combustible_nuevo') }}" class="btn btn-primary">+ Nueva carga</a>
+{% endblock %}
+
+{% block content %}
+{% if resumen %}
+<div class="card" style="margin-bottom:16px;">
+  <div class="card-header"><span class="card-title">Resumen por unidad</span></div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>Unidad</th><th>Recargas</th><th>Total litros</th><th>Total gasto</th><th>Rendimiento prom.</th></tr>
+      </thead>
+      <tbody>
+        {% for r in resumen %}
+        <tr>
+          <td class="fw-bold">{{ r.numero_economico or '—' }}</td>
+          <td>{{ r.recargas }}</td>
+          <td>{{ '{:,.1f}'.format(r.total_litros or 0) }} L</td>
+          <td>${{ '{:,.2f}'.format(r.total_gasto or 0) }}</td>
+          <td>
+            {% if r.rendimiento_prom %}
+              <span class="fw-bold {% if r.rendimiento_prom >= 4 %}text-success{% elif r.rendimiento_prom >= 3 %}text-warning{% else %}text-danger{% endif %}">
+                {{ '{:.2f}'.format(r.rendimiento_prom) }} km/L
+              </span>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Registros de carga — {{ registros|length }}</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Unidad</th><th>Fecha</th><th>Lugar</th><th>Litros</th><th>Precio/L</th><th>Monto</th><th>Kilometraje</th><th>Rendimiento</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for r in registros %}
+        <tr>
+          <td class="text-muted">#{{ r.id }}</td>
+          <td class="fw-bold">{{ r.numero_economico or '—' }}</td>
+          <td class="text-sm">{{ r.fecha or '—' }}</td>
+          <td class="text-sm">{{ r.lugar or '—' }}</td>
+          <td>{{ '{:,.1f}'.format(r.litros or 0) }} L</td>
+          <td class="text-sm">${{ '{:,.2f}'.format(r.precio_litro or 0) }}</td>
+          <td class="fw-bold">${{ '{:,.2f}'.format(r.monto_total or 0) }}</td>
+          <td class="text-sm">{{ '{:,}'.format(r.kilometraje) if r.kilometraje else '—' }} km</td>
+          <td>
+            {% if r.rendimiento %}
+              <span class="{% if r.rendimiento >= 4 %}text-success{% elif r.rendimiento >= 3 %}text-warning{% else %}text-danger{% endif %} fw-bold">
+                {{ '{:.2f}'.format(r.rendimiento) }} km/L
+              </span>
+            {% else %}—{% endif %}
+          </td>
+          <td class="actions">
+            <a href="{{ url_for('combustible_editar', id=r.id) }}" class="btn btn-sm btn-outline">Editar</a>
+            <form method="post" action="{{ url_for('combustible_eliminar', id=r.id) }}" class="inline" onsubmit="return confirmar('¿Eliminar registro #{{ r.id }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No hay registros de combustible.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

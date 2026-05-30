@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Nueva carta porte{% endblock %}
+{% block page_title %}Nueva carta porte{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('carta_porte') }}" class="btn btn-outline">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Viaje asociado</label>
+          <select name="viaje_id" class="form-control">
+            <option value="">Sin viaje</option>
+            {% for v in viajes %}
+            <option value="{{ v.id }}" {% if carta and carta.viaje_id == v.id %}selected{% endif %}>#{{ v.id }} — {{ v.origen }} → {{ v.destino }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Número de folio</label>
+          <input type="text" name="numero_folio" value="{{ carta.numero_folio if carta else '' }}" class="form-control" placeholder="CP-2026-001">
+        </div>
+        <div class="form-group form-full">
+          <label>Remitente (quien envía)</label>
+          <input type="text" name="remitente" value="{{ carta.remitente if carta else '' }}" class="form-control" placeholder="Nombre o razón social del remitente">
+        </div>
+        <div class="form-group form-full">
+          <label>Destinatario (quien recibe)</label>
+          <input type="text" name="destinatario" value="{{ carta.destinatario if carta else '' }}" class="form-control" placeholder="Nombre o razón social del destinatario">
+        </div>
+        <div class="form-group form-full">
+          <label>Descripción de la mercancía</label>
+          <textarea name="descripcion_mercancia" class="form-control" rows="3" placeholder="Descripción detallada de la carga">{{ carta.descripcion_mercancia if carta else '' }}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Peso bruto</label>
+          <input type="number" name="peso_bruto" value="{{ carta.peso_bruto if carta else '' }}" class="form-control" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>Unidad de peso</label>
+          <select name="unidad_peso" class="form-control">
+            {% for op in ['KGM','TNE','LBR'] %}
+            <option value="{{ op }}" {% if carta and carta.unidad_peso == op %}selected{% elif not carta and op == 'KGM' %}selected{% endif %}>{{ op }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Valor declarado de la mercancía</label>
+          <input type="number" name="valor_mercancia" value="{{ carta.valor_mercancia if carta else '' }}" class="form-control" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>Moneda</label>
+          <select name="moneda" class="form-control">
+            {% for op in ['MXN','USD'] %}
+            <option value="{{ op }}" {% if carta and carta.moneda == op %}selected{% elif not carta and op == 'MXN' %}selected{% endif %}>{{ op }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Estatus</label>
+          <select name="estatus" class="form-control">
+            {% for op in ['borrador','generada'] %}
+            <option value="{{ op }}" {% if carta and carta.estatus == op %}selected{% elif not carta and op == 'borrador' %}selected{% endif %}>{{ op|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="{{ url_for('carta_porte') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ 'Actualizar' if carta else 'Crear carta porte' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
